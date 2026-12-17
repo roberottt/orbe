@@ -1,0 +1,30 @@
+[project]
+name = "orbe"
+version = "0.2.0"
+description = "A macOS agent that operates your apps while you talk or type to it, powered by Claude Code"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.22.0",
+    "pillow>=10",
+    "pyobjc-framework-Quartz>=10",
+    "pyobjc-framework-ApplicationServices>=10",
+    "mcp>=2",
+    "pyobjc-framework-AVFoundation>=10",
+]
+
+[project.optional-dependencies]
+# Voz local con Whisper (modelo open source) sobre Apple Silicon
+voice = ["mlx-whisper>=0.4", "sounddevice>=0.4", "numpy>=1.26"]
+
+[project.scripts]
+orbe = "orbe.app:main"            # la app con interfaz (suscripción de Claude Code)
+orbe-cc = "orbe.cc:main"          # con tu suscripción de Claude Code
+orbe-api = "orbe.agent:main"       # con la API de Claude
+orbe-mcp = "orbe.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["orbe"]
