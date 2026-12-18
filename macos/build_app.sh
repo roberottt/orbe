@@ -41,6 +41,7 @@ if (( RELEASE )); then
   EPY="$EMBED/bin/python3"
   echo "Instalando Orbe y sus dependencias…"
   uv pip install -q --python "$EPY" --no-cache "$ROOT"
+  rm -rf "$ROOT/build" "$ROOT"/*.egg-info(N)  # restos de la instalación
   # mlx-whisper sin torch: torch solo hace falta para convertir modelos, no para transcribir.
   uv pip install -q --python "$EPY" --no-cache --no-deps "mlx-whisper>=0.4"
   uv pip install -q --python "$EPY" --no-cache "mlx>=0.11" numba numpy tqdm more-itertools \
