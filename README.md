@@ -13,6 +13,7 @@ It runs on **Claude through your Claude Code subscription** (no API keys) and tr
 [![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-555)](#requirements)
 [![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-8A5CF6)](LICENSE)
+[![Download](https://img.shields.io/github/v/release/roberottt/orbe?label=download&color=8A5CF6)](https://github.com/roberottt/orbe/releases/latest)
 
 <img src="docs/media/demo.gif" width="900" alt="Orbe opens TextEdit, writes a haiku about the ocean and formats it">
 
@@ -60,17 +61,29 @@ It runs on **Claude through your Claude Code subscription** (no API keys) and tr
 
 - A Mac with **Apple Silicon** and **macOS 13** or later
 - [**Claude Code**](https://claude.com/claude-code), signed in with your Claude account (Pro, Max, Team…)
-- [**uv**](https://docs.astral.sh/uv/)
+- [**uv**](https://docs.astral.sh/uv/), only to build from source
 
-## Install
+## Download
+
+1. Download **`Orbe-<version>-arm64.dmg`** from the [latest release](https://github.com/roberottt/orbe/releases/latest).
+2. Open it and drag **Orbe** to **Applications**.
+3. Open Orbe. Because the app isn't notarized by Apple, macOS will say it can't verify it the first time:
+   go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+   <sub>Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Orbe.app`</sub>
+
+Everything is inside the app (Python, MLX, Whisper runtime). You only need **Claude Code** installed and signed in.
+The voice model (~1.6 GB) downloads the first time you open Orbe, with progress shown in the bar.
+
+## Build from source
 
 ```bash
 git clone https://github.com/roberottt/orbe.git
 cd orbe
 uv venv --python 3.13
 uv pip install -e '.[voice]'
-./macos/build_app.sh        # builds Orbe.app, installs it in ~/Applications
-                            # and downloads the voice model (~1.6 GB)
+./macos/build_app.sh             # builds Orbe.app against .venv, installs it in ~/Applications
+                                 # and downloads the voice model (~1.6 GB)
+./macos/build_app.sh --release   # self-contained app + dist/Orbe-<version>-arm64.dmg
 ```
 
 Then open **Orbe** from Spotlight or Launchpad.
@@ -142,7 +155,7 @@ orbe/
   i18n*.py            English / Spanish UI
 macos/
   launcher.c          native Orbe.app executable
-  build_app.sh        builds, signs (ad hoc) and installs Orbe.app
+  build_app.sh        builds Orbe.app (dev) or a self-contained DMG (--release)
 ```
 
 ## Roadmap
