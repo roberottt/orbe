@@ -9,7 +9,7 @@
 Orbe is a macOS agent that operates your apps while you talk or type to it.<br>
 It runs on **Claude through your Claude Code subscription** (no API keys) and transcribes your voice **locally** with Whisper.
 
-[![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)](#requirements)
+[![macOS 13+](https://img.shields.io/badge/macOS-15%2B-black?logo=apple)](#requirements)
 [![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-555)](#requirements)
 [![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-8A5CF6)](LICENSE)
@@ -59,7 +59,7 @@ It runs on **Claude through your Claude Code subscription** (no API keys) and tr
 
 ## Requirements
 
-- A Mac with **Apple Silicon** and **macOS 13** or later
+- A Mac with **Apple Silicon** and **macOS 15** or later
 - [**Claude Code**](https://claude.com/claude-code), signed in with your Claude account (Pro, Max, Team…)
 - [**uv**](https://docs.astral.sh/uv/), only to build from source
 

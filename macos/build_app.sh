@@ -20,7 +20,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 # 1. Lanzador nativo
 if (( RELEASE )); then
-  clang -O2 -Wall -arch arm64 -mmacosx-version-min=13.0 -DORBE_BUNDLED \
+  clang -O2 -Wall -arch arm64 -mmacosx-version-min=15.0 -DORBE_BUNDLED \
     -o "$APP/Contents/MacOS/Orbe" "$ROOT/macos/launcher.c"
 else
   clang -O2 -Wall -mmacosx-version-min=13.0 \
@@ -39,13 +39,19 @@ if (( RELEASE )); then
     --exclude '__pycache__' --exclude 'share' --exclude 'include' "$BASE/" "$EMBED/"
   rm -f "$EMBED"/lib/python3.*/EXTERNALLY-MANAGED
   EPY="$EMBED/bin/python3"
-  echo "Instalando Orbe y sus dependencias…"
-  uv pip install -q --python "$EPY" --no-cache "$ROOT"
+  echo "Instalando Orbe y sus dependencias (versiones y hashes fijados)…"
+  # macos/requirements-release.txt fija cada paquete con su hash (sin torch: solo hace falta
+  # para convertir modelos, no para transcribir). Se eligen las librerías para macOS 15, no las
+  # del Mac que compila. Para actualizarlo: ver el comentario al principio de ese archivo.
+  export MACOSX_DEPLOYMENT_TARGET=15.0
+  uv pip install -q --python "$EPY" --no-cache --require-hashes --only-binary :all: \
+    --python-platform aarch64-apple-darwin --no-deps -r "$ROOT/macos/requirements-release.txt"
+  uv pip install -q --python "$EPY" --no-cache --no-deps "$ROOT"
   rm -rf "$ROOT/build" "$ROOT"/*.egg-info(N)  # restos de la instalación
-  # mlx-whisper sin torch: torch solo hace falta para convertir modelos, no para transcribir.
-  uv pip install -q --python "$EPY" --no-cache --no-deps "mlx-whisper>=0.4"
-  uv pip install -q --python "$EPY" --no-cache "mlx>=0.11" numba numpy tqdm more-itertools \
-    tiktoken huggingface_hub scipy "sounddevice>=0.4"
+  # Ninguna librería puede exigir un macOS posterior al mínimo de la app.
+  TOO_NEW=$(find "$EMBED" \( -name '*.so' -o -name '*.dylib' \) -print0 |
+    xargs -0 -n 1 otool -l 2>/dev/null | awk '/LC_BUILD_VERSION/{b=1} b&&/minos/{split($2,v,"."); if (v[1]>15) n++; b=0} END{print n+0}')
+  (( TOO_NEW == 0 )) || { echo "Hay $TOO_NEW librerías que exigen un macOS posterior a 15"; exit 1; }
   find "$EMBED" -name '__pycache__' -type d -prune -exec rm -rf {} +
   # Precompila para que arranque rápido (los .pyc van dentro de la app firmada).
   "$EPY" -m compileall -q -j 0 "$EMBED/lib" >/dev/null 2>&1 || true
@@ -96,7 +102,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSArchitecturePriority</key><array><string>arm64</string></array>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
