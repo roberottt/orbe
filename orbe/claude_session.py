@@ -102,7 +102,9 @@ class ClaudeSession:
             prompt += "\n\nThe user's own instructions:\n" + self.settings["extra_instructions"].strip()
         cmd = [claude, "-p", "--input-format", "stream-json", "--output-format", "stream-json",
                "--verbose", "--mcp-config", self._config, "--strict-mcp-config",
-               "--allowedTools", "mcp__orbe", "--append-system-prompt", prompt]
+               # Solo las herramientas de Orbe: ninguna integrada (ni archivos, ni Bash, ni web),
+               # aunque los ajustes generales de Claude Code las permitan.
+               "--tools", "", "--allowedTools", "mcp__orbe", "--append-system-prompt", prompt]
         if self.settings["model"]:
             cmd += ["--model", self.settings["model"]]
         if self.settings["effort"]:
@@ -113,8 +115,14 @@ class ClaudeSession:
         env.setdefault("ENABLE_TOOL_SEARCH", "false")  # herramientas cargadas desde el principio
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE, text=True, env=env, bufsize=1,
-                                     cwd=os.path.expanduser("~"))
+                                     cwd=self._workdir())
         threading.Thread(target=self._read, args=(self.proc,), daemon=True).start()
+
+    def _workdir(self) -> str:
+        """Una carpeta vacía y propia para Claude Code, en vez de tu carpeta personal."""
+        if getattr(self, "_cwd", None) is None or not os.path.isdir(self._cwd):
+            self._cwd = tempfile.mkdtemp(prefix="orbe-session-")
+        return self._cwd
 
     def _read(self, proc: subprocess.Popen) -> None:
         for line in proc.stdout:

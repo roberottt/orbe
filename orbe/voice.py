@@ -145,7 +145,7 @@ class Voice:
     @staticmethod
     def speak(text: str) -> None:
         if text:
-            subprocess.Popen(["say", text[:600]])
+            subprocess.Popen(["say", "--", text[:600]])
 
 
 # Frases que Whisper se inventa con ruido o silencio.
@@ -352,7 +352,7 @@ class Speaker:
                     cmd += ["-v", self.voice]
                 if self.rate:
                     cmd += ["-r", str(int(self.rate))]
-                self._current = subprocess.Popen(cmd + [text])
+                self._current = subprocess.Popen(cmd + ["--", text])  # el texto nunca es una opción
             self._current.wait()
             self.quiet_since = time.monotonic()
 
